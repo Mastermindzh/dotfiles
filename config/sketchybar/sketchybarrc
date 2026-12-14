@@ -1,0 +1,78 @@
+#!/bin/bash
+# polybar (config/polybar) for aerospace: workspaces and mode left, tidal center, status right.
+# The bar is drawn over the macOS menu bar, hovering the apple (left) or tray (right) icon reveals it.
+
+source "$CONFIG_DIR/vars.sh"
+PLUGINS="$CONFIG_DIR/plugins"
+FONT="Ubuntu:Regular:15.0"
+ICON_FONT="UbuntuMono Nerd Font Propo:Regular:17.0"
+
+args=()
+queue() {
+  args+=("$@")
+}
+
+queue --bar position=top height=30 color=$BACKGROUND topmost=on display=main shadow=off \
+  --default updates=on padding_left=6 padding_right=6 icon.padding_right=7 \
+  icon.font="$FONT" label.font="$FONT" icon.color=$FOREGROUND label.color=$FOREGROUND
+
+# triggered from aerospace.toml
+queue --add event aerospace_workspace_change --add event aerospace_mode_change
+
+# hover to show the macOS menu bar (app menus and tray)
+menubar_item() {
+  queue --add item "$1" "$2" \
+    --set "$1" icon="$3" icon.font="$ICON_FONT" icon.padding_left=4 icon.padding_right=4 label.drawing=off \
+    script="$PLUGINS/menubar.sh" \
+    --subscribe "$1" mouse.entered
+}
+menubar_item apple left "$(printf '\357\205\271')"
+menubar_item tray right "$(printf '\357\205\202')"
+
+# left: workspaces ("1: <icon>" like the i3 names) and the binding mode
+for ws in $WORKSPACES; do
+  queue --add item "space.$ws" left \
+    --set "space.$ws" drawing=off icon="$ws:" label="$(ws_icon "$ws")" label.font="$ICON_FONT" \
+    padding_left=0 padding_right=0 icon.padding_left=8 icon.padding_right=6 label.padding_right=8 \
+    background.color=$BACKGROUND_ALT background.height=30 background.drawing=off \
+    click_script="aerospace mode switch; aerospace workspace $ws; aerospace mode main"
+done
+
+queue --add item workspaces left \
+  --set workspaces drawing=off script="$PLUGINS/workspaces.sh" \
+  --subscribe workspaces aerospace_workspace_change space_windows_change \
+  --add item mode left \
+  --set mode drawing=off icon="|" icon.color=$DISABLED label.color=$ALERT script="$PLUGINS/mode.sh" \
+  --subscribe mode aerospace_mode_change
+
+# center: tidal
+queue --add item tidal center \
+  --set tidal icon="$(printf '\357\200\201')" icon.font="$ICON_FONT" icon.color=$ACCENT label.color=$ACCENT \
+  update_freq=3 script="$PLUGINS/tidal.sh" \
+  --subscribe tidal mouse.clicked mouse.scrolled
+
+# right, added from right to left. Font awesome icons in the foreground color like the workspaces
+ICON=(icon.font="$ICON_FONT" icon.color=$FOREGROUND)
+separator() {
+  queue --add item "separator.$1" right --set "separator.$1" icon.drawing=off label="|" label.color=$DISABLED
+}
+
+queue --add item date right --set date icon="$(printf '\357\201\263')" "${ICON[@]}" label.width=140 update_freq=1 script="$PLUGINS/date.sh"
+separator date
+queue --add item battery right --set battery "${ICON[@]}" update_freq=120 script="$PLUGINS/battery.sh" \
+  --subscribe battery power_source_change system_woke
+separator battery
+queue --add item ping right --set ping icon="$(printf '\357\200\222')" "${ICON[@]}" update_freq=60 script="$PLUGINS/ping.sh" \
+  click_script="open https://speedtest.net"
+separator ping
+queue --add item updates right --set updates icon="$(printf '\357\200\231')" "${ICON[@]}" update_freq=900 script="$PLUGINS/updates.sh"
+separator updates
+queue --add item temperature right --set temperature icon="$(printf '\357\213\211')" "${ICON[@]}" update_freq=30 script="$PLUGINS/temperature.sh"
+separator temperature
+queue --add item weather right --set weather "${ICON[@]}" update_freq=900 script="$PLUGINS/weather.sh" \
+  click_script="open https://wttr.in/oss"
+separator weather
+queue --add item volume right --set volume "${ICON[@]}" script="$PLUGINS/volume.sh" \
+  --subscribe volume volume_change mouse.clicked mouse.scrolled
+
+sketchybar "${args[@]}" --update

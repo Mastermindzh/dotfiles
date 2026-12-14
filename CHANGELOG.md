@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to date versioning.
 
+## [2026-11-27]
+
+- Added macOS support, installing everything through Homebrew (`dependencies/brew.txt` and `dependencies/brew-cask.txt`)
+- `install.sh` picks `install/linux.sh` or `install/macos.sh` based on the OS, the shared helpers and configs are in `install/common.sh`
+- Added AeroSpace config with i3 keybindings, control and command are swapped so the super key is the mod
+- kitty is the macOS terminal as well, `config/kitty/macos.conf` holds the mac specific settings and the drop-down terminal is kitty's quick access terminal
+- Added a zsh config that behaves like the bash config, with macOS alias overrides in `bash/macos.sh`
+- Added the `m4-mini` computer (Mac mini M4) with the ollama launch agent from the old mac dotfiles
+- Docker on macOS runs through Colima instead of Docker Desktop
+- Added `sftpmount` / `sftpumount` on macOS (sshfs on macFUSE)
+- Random wallpaper on macOS at login and on `mod+shift+r`
+- Smart gaps on macOS (single window without gaps) and no desktop icons
+- macOS app launcher opens new windows for running apps, apps grabbing focus no longer switch workspaces
+  and windows they open (e.g. Little Zen) follow to the current workspace
+- SketchyBar on macOS with the polybar layout, hovering its apple/tray icon reveals the menu bar (`togglebar` switches back to the menu bar)
+- SketchyBar hides while an app is fullscreen, e.g. Keynote/PowerPoint presentations (Hammerspoon)
+- Global git ignore for `.DS_Store` files, none are written on network/USB drives
+- `ctrl(+shift)+arrows` jump/select by word in every macOS app (Hammerspoon)
+- Closing the last window of a macOS app quits it (Hammerspoon)
+- macOS window switcher (`mod+Tab`), clipboard history (Maccy, `mod+shift+v`), emoji picker (`mod+colon`),
+  print screen keys (Shottr replaces flameshot, its cask is disabled) and tidal-hifi keys
+- A terminal on workspace 2 at login, DataGrip on workspace 8, Preview and Archive Utility float on macOS
+- CPU temperature on SketchyBar (macmon)
+- ctrl/cmd are swapped for NoMachine and RustDesk input too (Hammerspoon), the keyboard swap reruns on usb hotplug and wake
+- Polybar and SketchyBar status icons are white font awesome/nerd font glyphs instead of emoji,
+  the weather icon comes from the shared `scripts/weather.sh`
+- Kitty font size is 15 on Linux and 22.5 on macOS
+- No "Last login" message in new terminals (`~/.hushlogin`)
+- `gimp` and `datagrip` moved to `brew-cask.txt`
+- Fixed `clean-all` calling the non-existent `clean-node_modules` (now `clean-node-modules`, also on macOS)
+- Computers with a `.macos` marker are only offered on macOS
+
 ## [2026-09-16]
 
 - Added the `airarch` computer (MacBook Air 2017): alt as i3 mod key, libinput

@@ -1,0 +1,36 @@
+#
+# Window management & terminal
+#
+nikitabobko/tap/aerospace
+kitty
+hammerspoon
+
+#
+# Applications
+#
+visual-studio-code
+firefox
+zen
+bitwarden
+joplin
+nomachine
+libreoffice
+gimp
+datagrip
+# clipboard history (i3: greenclip)
+maccy
+# screenshot editor (i3: flameshot, its cask fails gatekeeper)
+shottr
+
+#
+# sftp mounts in finder (sshfs-mac depends on macfuse)
+#
+macfuse
+sshfs-mac
+
+# tidal-hifi has no cask, grab the dmg from https://github.com/Mastermindzh/tidal-hifi/releases
+#
+# fonts
+#
+font-ubuntu-mono-nerd-font
+font-ubuntu

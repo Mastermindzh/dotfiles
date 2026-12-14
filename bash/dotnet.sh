@@ -1,7 +1,7 @@
 #!/bin/bash
 # .NET / C# development aliases, functions and environment setup.
 #
-# This file is NOT auto-sourced. It is opt-in: install.sh symlinks it to
+# This file is NOT auto-sourced. It is opt-in: install/linux.sh symlinks it to
 # ~/.dotnet-aliases on machines where .NET development is wanted, and ~/.alias
 # sources it only when that symlink exists.
 

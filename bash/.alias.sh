@@ -23,7 +23,7 @@ alias clean-trash='sudo rm -rf ~/.local/share/Trash/*'
 alias clean-journal='sudo journalctl --vacuum-time=2d'
 alias clean-pacman-unused='sudo pacman -R $(pacman -Qtdq)'
 
-alias clean-all='clean-pacman-unused && clean-pacmancache && clean-trizen-cache && docker-clean-all && clean-node_modules && clean-journal && clean-trash'
+alias clean-all='clean-pacman-unused && clean-pacmancache && clean-trizen-cache && docker-clean-all && clean-node-modules && clean-journal && clean-trash'
 
 ## systeminfo
 alias meminfo='free -mth'
@@ -215,3 +215,6 @@ notify-test() {
   notify-send -h int:value:66 "Progress" "66%"
   notify-send "Markup" "<b>bold</b> <i>italic</i>"
 }
+
+# macOS overrides for the linux specific aliases above (only linked on macs)
+[[ -f ~/.macos-aliases ]] && source ~/.macos-aliases

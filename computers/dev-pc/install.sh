@@ -1,9 +1,10 @@
 #!/bin/bash
 
 MYPATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$MYPATH/../../install/common.sh"
 
-ln -sf "$MYPATH/xprofile.sh" ~/.xprofile
-ln -sf "$MYPATH/.Xresources" ~/.Xresources
+linkConfig "$MYPATH/xprofile.sh" ~/.xprofile
+linkConfig "$MYPATH/.Xresources" ~/.Xresources
 
 # gpu: AMD Radeon RX 9070 XT (RDNA4, needs kernel >= 6.13 and mesa >= 25.0)
 sudo pacman -S --needed --noconfirm \

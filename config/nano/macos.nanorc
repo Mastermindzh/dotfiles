@@ -1,0 +1,2 @@
+## macOS variant of .nanorc, syntax files come from the homebrew nano package
+include "/opt/homebrew/share/nano/*.nanorc"

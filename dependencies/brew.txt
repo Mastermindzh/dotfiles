@@ -1,0 +1,58 @@
+#
+# Core system
+#
+git
+git-lfs
+wget
+coreutils
+keychain
+pass
+kubernetes-cli
+nano
+#
+# Docker (colima runs the docker engine in a lightweight vm)
+#
+colima
+docker
+docker-compose
+docker-buildx
+#
+# Programming
+#
+node
+nvm
+python
+pyenv
+oven-sh/bun/bun
+
+#
+# App launcher (i3: rofi)
+#
+choose-gui
+# bar (i3: polybar)
+felixkratz/formulae/sketchybar
+
+#
+# Applications (cli)
+#
+bat
+btop
+htop
+ctop
+dive
+duf
+fzf
+jq
+yq
+imagemagick
+ffmpeg
+dos2unix
+poppler
+nmap
+rsync
+tree
+w3m
+thefuck
+oh-my-posh
+# cpu temperature for sketchybar (i3: polybar temperature)
+macmon

@@ -1,0 +1,226 @@
+# AeroSpace config, mirrors i3/config with ctrl as $mod.
+# ctrl and cmd are swapped (swap-ctrl-cmd.sh), so $mod is the physical super/win key like on linux.
+# Reference: https://nikitabobko.github.io/AeroSpace/guide
+# Find app ids for on-window-detected with: aerospace list-apps
+
+config-version = 2
+
+start-at-login = true
+
+# i3: exec bitwarden / joplin (they're assigned to their workspaces below)
+after-startup-command = [
+  'exec-and-forget /bin/bash ~/.config/aerospace/swap-ctrl-cmd.sh',
+  'exec-and-forget open -a Bitwarden',
+  'exec-and-forget open -a Joplin',
+  'exec-and-forget /bin/bash ~/.config/aerospace/random-wallpaper.sh',
+  'exec-and-forget /bin/bash ~/.config/aerospace/smart-gaps.sh',
+  'exec-and-forget /bin/bash ~/.config/aerospace/no-focus-steal.sh',
+  'exec-and-forget /bin/bash ~/.config/aerospace/startup-terminal.sh',
+  # i3: greenclip daemon
+  'exec-and-forget open -a Maccy',
+]
+
+# i3 style splits, requires the normalizations to be off
+enable-normalization-flatten-containers = false
+enable-normalization-opposite-orientation-for-nested-containers = false
+
+accordion-padding = 30
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+# workspaces disappear when empty, like in i3
+persistent-workspaces = []
+
+# mouse follows focus when switching monitors
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+# keep the sketchybar workspaces and mode up to date (fails silently when sketchybar isn't running)
+on-focus-changed = ['exec-and-forget sketchybar --trigger aerospace_workspace_change']
+on-mode-changed = ['exec-and-forget sketchybar --trigger aerospace_mode_change']
+
+[key-mapping]
+preset = 'qwerty'
+
+# i3: gaps inner 10 (smart_gaps is emulated by smart-gaps.sh)
+[gaps]
+inner.horizontal = 15
+inner.vertical = 15
+outer.left = 10
+outer.bottom = 10
+outer.top = 10
+outer.right = 10
+
+[mode.main.binding]
+# kill focused window
+ctrl-shift-q = 'exec-and-forget /bin/bash ~/.config/aerospace/close.sh'
+
+# change focus
+ctrl-left = 'focus left'
+ctrl-down = 'focus down'
+ctrl-up = 'focus up'
+ctrl-right = 'focus right'
+
+# move focused window
+ctrl-shift-left = 'move left'
+ctrl-shift-down = 'move down'
+ctrl-shift-up = 'move up'
+ctrl-shift-right = 'move right'
+
+# move workspace to another monitor ($mod+ctrl, the physical ctrl key sends cmd)
+ctrl-cmd-right = 'move-workspace-to-monitor --wrap-around next'
+ctrl-cmd-left = 'move-workspace-to-monitor --wrap-around prev'
+
+# split in horizontal / vertical orientation
+ctrl-h = 'split horizontal'
+ctrl-v = 'split vertical'
+
+# fullscreen
+ctrl-f = 'fullscreen'
+
+# container layout: stacking / tabbed / toggle split
+ctrl-shift-s = 'layout v_accordion'
+ctrl-shift-t = 'layout h_accordion'
+ctrl-shift-e = 'layout tiles horizontal vertical'
+
+# toggle tiling / floating
+ctrl-shift-space = 'layout floating tiling'
+
+# reload the configuration file
+ctrl-shift-c = 'reload-config'
+ctrl-shift-r = ['reload-config', 'exec-and-forget /bin/bash ~/.config/aerospace/random-wallpaper.sh']
+
+# modes
+ctrl-r = 'mode resize'
+ctrl-shift-esc = 'mode power'
+ctrl-shift-backspace = 'mode power'
+
+# lock / suspend
+ctrl-l = 'exec-and-forget pmset displaysleepnow'
+ctrl-shift-l = 'exec-and-forget pmset sleepnow'
+
+# applications
+# app launcher (i3: rofi drun)
+ctrl-d = 'exec-and-forget /bin/bash ~/.config/aerospace/launcher.sh'
+# window switcher (i3: rofi window)
+ctrl-tab = 'exec-and-forget /bin/bash ~/.config/aerospace/window-switcher.sh'
+# clipboard history (i3: rofi + greenclip), Maccy listens to ctrl-shift-v itself (set by install/macos.sh)
+# emoji picker (i3: rofi emoji) is ctrl-shift-semicolon in config/hammerspoon/init.lua
+# screenshots (i3: flameshot, print screen) are handled in config/hammerspoon/init.lua
+# tidal-hifi (i3: $tidal next / previous / playpause)
+ctrl-pageDown = 'exec-and-forget curl -s -o /dev/null http://localhost:47836/next'
+ctrl-end = 'exec-and-forget curl -s -o /dev/null http://localhost:47836/previous'
+ctrl-forwardDelete = 'exec-and-forget curl -s -o /dev/null http://localhost:47836/playpause'
+# terminal (i3: exec kitty)
+ctrl-enter = 'exec-and-forget /bin/bash ~/.config/aerospace/terminal.sh'
+# drop-down terminal (i3: tdrop), config/kitty/quick-access-terminal.conf
+ctrl-shift-enter = 'exec-and-forget /opt/homebrew/bin/kitten quick-access-terminal'
+# file manager
+ctrl-e = 'exec-and-forget open ~'
+# mount a remote dir over sftp in ~/mnt
+ctrl-shift-m = 'exec-and-forget /bin/bash ~/.config/aerospace/sftpmount-dialog.sh'
+# system monitor (physical ctrl+shift+esc)
+cmd-shift-esc = 'exec-and-forget open -a "Activity Monitor"'
+
+# switch to workspace (the 'switch' mode tells no-focus-steal.sh this switch is intended)
+ctrl-1 = ['mode switch', 'workspace 1', 'mode main']
+ctrl-2 = ['mode switch', 'workspace 2', 'mode main']
+ctrl-3 = ['mode switch', 'workspace 3', 'mode main']
+ctrl-4 = ['mode switch', 'workspace 4', 'mode main']
+ctrl-5 = ['mode switch', 'workspace 5', 'mode main']
+ctrl-6 = ['mode switch', 'workspace 6', 'mode main']
+ctrl-7 = ['mode switch', 'workspace 7', 'mode main']
+ctrl-8 = ['mode switch', 'workspace 8', 'mode main']
+ctrl-9 = ['mode switch', 'workspace 9', 'mode main']
+ctrl-0 = ['mode switch', 'workspace 10', 'mode main']
+ctrl-w = ['mode switch', 'workspace 11', 'mode main']
+ctrl-p = ['mode switch', 'workspace 12', 'mode main']
+ctrl-g = ['mode switch', 'workspace 13', 'mode main']
+
+# move focused window to workspace
+ctrl-shift-1 = 'move-node-to-workspace 1'
+ctrl-shift-2 = 'move-node-to-workspace 2'
+ctrl-shift-3 = 'move-node-to-workspace 3'
+ctrl-shift-4 = 'move-node-to-workspace 4'
+ctrl-shift-5 = 'move-node-to-workspace 5'
+ctrl-shift-6 = 'move-node-to-workspace 6'
+ctrl-shift-7 = 'move-node-to-workspace 7'
+ctrl-shift-8 = 'move-node-to-workspace 8'
+ctrl-shift-9 = 'move-node-to-workspace 9'
+ctrl-shift-0 = 'move-node-to-workspace 10'
+ctrl-shift-w = 'move-node-to-workspace 11'
+ctrl-shift-p = 'move-node-to-workspace 12'
+ctrl-shift-g = 'move-node-to-workspace 13'
+
+# only active for the duration of a workspace binding
+[mode.switch.binding]
+esc = 'mode main'
+
+# i3: mode "resize"
+[mode.resize.binding]
+left = 'resize width -50'
+right = 'resize width +50'
+up = 'resize height -50'
+down = 'resize height +50'
+enter = 'mode main'
+esc = 'mode main'
+
+# i3: mode $mode_power "Exit (L)ogout, (R)eboot, (S)hutdown"
+[mode.power.binding]
+ctrl-r = ['mode main', "exec-and-forget osascript -e 'tell application \"System Events\" to restart'"]
+ctrl-l = ['mode main', "exec-and-forget osascript -e 'tell application \"System Events\" to log out'"]
+ctrl-s = ['mode main', "exec-and-forget osascript -e 'tell application \"System Events\" to shut down'"]
+enter = 'mode main'
+esc = 'mode main'
+
+# i3: assign
+[[on-window-detected]]
+if.app-id = 'com.jetbrains.datagrip'
+run = 'move-node-to-workspace 8'
+
+[[on-window-detected]]
+if.app-id = 'com.bitwarden.desktop'
+run = 'move-node-to-workspace 12'
+
+[[on-window-detected]]
+if.app-id = 'net.cozic.joplin-desktop'
+run = 'move-node-to-workspace 7'
+
+[[on-window-detected]]
+if.app-id = 'com.brave.Browser'
+run = 'move-node-to-workspace 9'
+
+# i3: for_window ... floating enable
+[[on-window-detected]]
+if.app-id = 'com.rickvanlieshout.tidal-hifi'
+if.window-title-regex-substring = 'settings'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.systempreferences'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.calculator'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.TextEdit'
+run = 'layout floating'
+
+# i3: Eog / FileRoller / flameshot
+[[on-window-detected]]
+if.app-id = 'cc.ffitch.shottr'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.Preview'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.archiveutility'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'app.zen-browser.zen'
+if.window-title-regex-substring = 'Little Zen'
+run = 'layout floating'
