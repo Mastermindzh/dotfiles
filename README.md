@@ -38,6 +38,24 @@ Older versions:
 | File manager     | Thunar                                                                 |
 | Music            | Tidal through [Tidal-hifi](https://github.com/Mastermindzh/tidal-hifi) |
 
+## Install
+
+### Fresh Linux or macOS machine:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Mastermindzh/dotfiles/master/install.sh)"
+```
+
+This installs git when it's missing (Xcode Command Line Tools on macOS, pacman on Linux), clones the repo to `~/dotfiles`
+and runs its `install.sh`. Rerunning it pulls the latest changes first. Once the installer has created an SSH key, the
+remote is switched to SSH (add `~/.ssh/id_ed25519.pub` to GitHub).
+
+`DOTFILES_BRANCH`, `DOTFILES_DIR` and `DOTFILES_REPO` override the branch, location and repo.
+
+### existing machine
+
+From an existing clone, just run `./install.sh`.
+
 ## computer specific setup
 
 When installing symlinks, existing files and directories are moved to timestamped `.backup.*` paths alongside the original.

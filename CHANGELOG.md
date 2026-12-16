@@ -47,6 +47,8 @@ and this project adheres to date versioning.
 - Added `shellcheck` to the dependencies with a `.shellcheckrc`
 - Fixed `nuget-force-clear-cache` (awk's `$0` was expanded by the shell) and the literal `~` in the dotnet tools `PATH`
 - All scripts (except the vendored `bash/Completion` files) pass `shellcheck`, `fixcrlf` now handles file names with spaces
+- One-line install on Linux and macOS (`bash -c "$(curl -fsSL .../install.sh)"`): installs git, clones or updates `~/dotfiles` and runs the installer
+- The dotfiles remote switches from https to SSH once an SSH key exists
 
 ## [2026-09-16]
 

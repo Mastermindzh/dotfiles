@@ -132,6 +132,19 @@ function create_ssh_key {
   eval "$(ssh-agent -s)"
 }
 
+# a one-line install clones over https (there's no ssh key yet), switch to ssh once there's a key so pushing works
+function use_ssh_remote {
+  local url
+  [[ -f ~/.ssh/id_ed25519 ]] || return 0
+  url="$(git -C "$SCRIPT_DIR" remote get-url origin 2>/dev/null)" || return 0
+  if [[ "$url" == https://github.com/* ]]; then
+    url="${url#https://github.com/}"
+    url="git@github.com:${url%.git}.git"
+    git -C "$SCRIPT_DIR" remote set-url origin "$url"
+    echo "Switched the dotfiles remote to $url, add ~/.ssh/id_ed25519.pub to GitHub to pull and push"
+  fi
+}
+
 # set up pass
 function setup_pass {
   pass init info@rickvanlieshout.com

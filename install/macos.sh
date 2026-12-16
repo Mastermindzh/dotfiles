@@ -229,6 +229,7 @@ fi
 if ask "Do you want to generate a new SSH key?" Y; then
   create_ssh_key
 fi
+use_ssh_remote
 
 # Ask for config installation
 if ask "Do you want to install the config files?" Y; then
