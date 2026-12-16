@@ -1,5 +1,6 @@
 #!/bin/bash
 # tidal-hifi's api, same as i3/scripts/tidal-cli.sh
+# shellcheck source=../vars.sh
 source "$CONFIG_DIR/vars.sh"
 api="http://localhost:47836"
 

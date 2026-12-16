@@ -1,5 +1,6 @@
 #!/bin/bash
 # like polybar's pulseaudio module: click toggles mute, scrolling changes the volume
+# shellcheck source=../vars.sh
 source "$CONFIG_DIR/vars.sh"
 
 case $SENDER in
@@ -19,10 +20,10 @@ else
 fi
 
 if [[ $(osascript -e 'output muted of (get volume settings)') == true ]]; then
-  sketchybar --set "$NAME" icon="$(printf '\357\200\246')" icon.color=$DISABLED label=muted label.color=$DISABLED
+  sketchybar --set "$NAME" icon="$(printf '\357\200\246')" icon.color="$DISABLED" label=muted label.color="$DISABLED"
 elif [[ $volume =~ ^[0-9]+$ ]]; then
-  sketchybar --set "$NAME" icon="$(printf '\357\200\250')" icon.color=$FOREGROUND label="$volume%" label.color=$FOREGROUND
+  sketchybar --set "$NAME" icon="$(printf '\357\200\250')" icon.color="$FOREGROUND" label="$volume%" label.color="$FOREGROUND"
 else
   # outputs without volume control (hdmi, nomachine) return "missing value"
-  sketchybar --set "$NAME" icon="$(printf '\357\200\250')" icon.color=$FOREGROUND label="-" label.color=$FOREGROUND
+  sketchybar --set "$NAME" icon="$(printf '\357\200\250')" icon.color="$FOREGROUND" label="-" label.color="$FOREGROUND"
 fi

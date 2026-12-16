@@ -15,7 +15,7 @@ mm | mmm) icon='\356\214\222' ;;        # cloudy
 *'!'*) icon='\356\214\235' ;;           # thunder
 *'*'*) icon='\356\214\232' ;;           # snow
 . | / | x | x/) icon='\356\214\231' ;;  # light rain / sleet showers
-//* | */* | /*) icon='\356\214\230' ;; # (heavy) rain
+*/*) icon='\356\214\230' ;;             # (heavy) rain
 *) icon='\356\215\264' ;;               # unknown
 esac
 

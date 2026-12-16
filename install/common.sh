@@ -62,12 +62,26 @@ function linkConfig {
     "${prefix[@]}" mv "$dest" "$backup" || return 1
     echo "Backed up $dest to $backup"
   fi
-  "${prefix[@]}" ln -s "$src" "$dest"
+  if ! "${prefix[@]}" ln -s "$src" "$dest"; then
+    # don't leave the destination empty, put the original back
+    if [[ -n "$backup" ]] && "${prefix[@]}" mv "$backup" "$dest"; then
+      echo "Linking $dest failed, restored the original" >&2
+    fi
+    return 1
+  fi
 }
 
 # print the entries of a dependency file, one per line, without comments (BSD and GNU sed compatible)
 function fileToList {
   sed -e 's/#.*$//' "$1" | tr -s '[:space:]' '\n' | grep -v '^$' || true
+}
+
+# prints the packages from an npm list file that aren't installed globally yet (version specs like pkg@1 are honoured)
+function missingNpmPackages {
+  local pkg
+  for pkg in $(fileToList "$1"); do
+    npm ls -g --depth=0 "$pkg" >/dev/null 2>&1 || echo "$pkg"
+  done
 }
 
 # =======================================
@@ -100,14 +114,20 @@ function install_shared_config {
 
   mkdir -p ~/Pictures/Screenshots
 
-  # files to be copied once
+  # files to be copied once, later changes made by VS Code are kept
   mkdir -p "$code_dir/globalStorage/zokugun.sync-settings"
-  cp "$SCRIPT_DIR"/config/code/syncLocalSettings.json "$code_dir/"
+  if [[ ! -e "$code_dir/syncLocalSettings.json" ]]; then
+    cp "$SCRIPT_DIR"/config/code/syncLocalSettings.json "$code_dir/"
+  fi
   linkConfig "$SCRIPT_DIR"/config/code/sync-settings.yml "$code_dir/globalStorage/zokugun.sync-settings/settings.yml"
 }
 
-# set up a new ssh key
+# set up a new ssh key, an existing key is never overwritten
 function create_ssh_key {
+  if [[ -e ~/.ssh/id_ed25519 ]]; then
+    echo "Skipping SSH key generation: ~/.ssh/id_ed25519 already exists"
+    return 0
+  fi
   ssh-keygen -t ed25519 -C "info@rickvanlieshout.com"
   eval "$(ssh-agent -s)"
 }

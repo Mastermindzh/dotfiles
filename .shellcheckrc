@@ -1,0 +1,7 @@
+# ShellCheck settings, used by the shellcheck cli and editor plugins
+# run: shellcheck $(git ls-files '*.sh' | grep -v '^bash/Completion/')
+# (bash/Completion holds vendored upstream completion scripts)
+
+# follow `source` statements, resolving relative paths from the sourcing script
+external-sources=true
+source-path=SCRIPTDIR

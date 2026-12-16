@@ -30,7 +30,7 @@ case $1 in
   JSON=$(httpGet current)
   TITLE=$(echo "$JSON" | jq -r '.title')
   ARTISTS=$(echo "$JSON" | jq -r '.artists')
-  INFO=$(echo "$TITLE - $ARTISTS")
+  INFO="$TITLE - $ARTISTS"
   if [ ${#INFO} -le 3 ]; then
     echo "No music info available"
   else

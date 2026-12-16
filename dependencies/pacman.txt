@@ -123,6 +123,7 @@ xdotool
 rsync
 scrot
 scrot
+shellcheck
 strongswan
 system-config-printer
 system-config-printer

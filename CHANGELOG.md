@@ -36,6 +36,17 @@ and this project adheres to date versioning.
 - `gimp` and `datagrip` moved to `brew-cask.txt`
 - Fixed `clean-all` calling the non-existent `clean-node_modules` (now `clean-node-modules`, also on macOS)
 - Computers with a `.macos` marker are only offered on macOS
+- Rerunning the installer is safe: trizen is only built when missing, pacman/trizen skip installed packages (`--needed`),
+  `brew install` no longer upgrades outdated packages, an existing SSH key and `syncLocalSettings.json` are left alone
+- The ASP.NET Core dev certificate is only regenerated when it's missing, expired or broken,
+  a valid certificate that isn't trusted everywhere is trusted again instead
+- Global npm packages are only installed when missing, macOS settings only restart the Dock/Finder when a value changed,
+  SketchyBar is reloaded instead of restarted, the ollama launch agent is only reloaded when it changed or isn't running
+  and the SDDM avatar is downloaded once (a failed download no longer leaves a broken avatar)
+- When linking a config fails after the existing file was backed up, the original is put back
+- Added `shellcheck` to the dependencies with a `.shellcheckrc`
+- Fixed `nuget-force-clear-cache` (awk's `$0` was expanded by the shell) and the literal `~` in the dotnet tools `PATH`
+- All scripts (except the vendored `bash/Completion` files) pass `shellcheck`, `fixcrlf` now handles file names with spaces
 
 ## [2026-09-16]
 

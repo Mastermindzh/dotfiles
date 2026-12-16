@@ -2,6 +2,7 @@
 # polybar (config/polybar) for aerospace: workspaces and mode left, tidal center, status right.
 # The bar is drawn over the macOS menu bar, hovering the apple (left) or tray (right) icon reveals it.
 
+# shellcheck source=vars.sh
 source "$CONFIG_DIR/vars.sh"
 PLUGINS="$CONFIG_DIR/plugins"
 FONT="Ubuntu:Regular:15.0"
@@ -12,9 +13,9 @@ queue() {
   args+=("$@")
 }
 
-queue --bar position=top height=30 color=$BACKGROUND topmost=on display=main shadow=off \
+queue --bar position=top height=30 color="$BACKGROUND" topmost=on display=main shadow=off \
   --default updates=on padding_left=6 padding_right=6 icon.padding_right=7 \
-  icon.font="$FONT" label.font="$FONT" icon.color=$FOREGROUND label.color=$FOREGROUND
+  icon.font="$FONT" label.font="$FONT" icon.color="$FOREGROUND" label.color="$FOREGROUND"
 
 # triggered from aerospace.toml
 queue --add event aerospace_workspace_change --add event aerospace_mode_change
@@ -34,7 +35,7 @@ for ws in $WORKSPACES; do
   queue --add item "space.$ws" left \
     --set "space.$ws" drawing=off icon="$ws:" label="$(ws_icon "$ws")" label.font="$ICON_FONT" \
     padding_left=0 padding_right=0 icon.padding_left=8 icon.padding_right=6 label.padding_right=8 \
-    background.color=$BACKGROUND_ALT background.height=30 background.drawing=off \
+    background.color="$BACKGROUND_ALT" background.height=30 background.drawing=off \
     click_script="aerospace mode switch; aerospace workspace $ws; aerospace mode main"
 done
 
@@ -42,19 +43,19 @@ queue --add item workspaces left \
   --set workspaces drawing=off script="$PLUGINS/workspaces.sh" \
   --subscribe workspaces aerospace_workspace_change space_windows_change \
   --add item mode left \
-  --set mode drawing=off icon="|" icon.color=$DISABLED label.color=$ALERT script="$PLUGINS/mode.sh" \
+  --set mode drawing=off icon="|" icon.color="$DISABLED" label.color="$ALERT" script="$PLUGINS/mode.sh" \
   --subscribe mode aerospace_mode_change
 
 # center: tidal
 queue --add item tidal center \
-  --set tidal icon="$(printf '\357\200\201')" icon.font="$ICON_FONT" icon.color=$ACCENT label.color=$ACCENT \
+  --set tidal icon="$(printf '\357\200\201')" icon.font="$ICON_FONT" icon.color="$ACCENT" label.color="$ACCENT" \
   update_freq=3 script="$PLUGINS/tidal.sh" \
   --subscribe tidal mouse.clicked mouse.scrolled
 
 # right, added from right to left. Font awesome icons in the foreground color like the workspaces
-ICON=(icon.font="$ICON_FONT" icon.color=$FOREGROUND)
+ICON=(icon.font="$ICON_FONT" icon.color="$FOREGROUND")
 separator() {
-  queue --add item "separator.$1" right --set "separator.$1" icon.drawing=off label="|" label.color=$DISABLED
+  queue --add item "separator.$1" right --set "separator.$1" icon.drawing=off label="|" label.color="$DISABLED"
 }
 
 queue --add item date right --set date icon="$(printf '\357\201\263')" "${ICON[@]}" label.width=140 update_freq=1 script="$PLUGINS/date.sh"

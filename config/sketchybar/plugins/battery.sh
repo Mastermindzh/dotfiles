@@ -27,4 +27,4 @@ else
   icon='\357\211\204'
 fi
 
-sketchybar --set "$NAME" icon="$(printf "$icon")" label="$label"
+sketchybar --set "$NAME" icon="$(printf '%b' "$icon")" label="$label"

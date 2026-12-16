@@ -1,8 +1,10 @@
 #!/bin/bash
 # source program-specific aliases:
+# shellcheck source=/dev/null # machine specific files, not in this repo
 for f in ~/.aliases/*; do source "$f"; done
 
 # optionally source .NET / C# development aliases (only present on machines set up for .NET)
+# shellcheck source=dotnet.sh
 [[ -f ~/.dotnet-aliases ]] && source ~/.dotnet-aliases
 
 # git
@@ -40,7 +42,14 @@ alias psmem='ps auxf | sort -nr -k 5 | head -n 5'
 alias nmapscan='nmap -n -sP'
 alias wifimenu='nm-connection-editor'
 alias findcrlf='find . -path node_modules -prune -o -not -type d -exec file "{}" ";" | grep -E "BOM|CRLF"'
-alias fixcrlf='findcrlf > /tmp/crlftolf && cat /tmp/crlftolf | while read line; do CUTLINE=$(echo $line | cut -f1 -d":") && dos2unix $CUTLINE; done'
+# converts the files findcrlf lists to LF, the list is made first so dos2unix's temp files aren't picked up
+function fixcrlf {
+  local file
+  findcrlf >/tmp/crlftolf || return
+  cut -d: -f1 /tmp/crlftolf | while IFS= read -r file; do
+    dos2unix "$file"
+  done
+}
 alias enable-wifi='sudo ip link set wlp2s0 up'
 alias scan-wifi='sudo iw dev wlp2s0 scan'
 alias pretty-json='python -m json.tool'
@@ -56,6 +65,7 @@ alias suspend='sudo bash ~/.config/i3/scripts/suspend.sh'
 alias clean-all='sudo pacman -R $(pacman -Qtdq) && sudo paccache -rk 1 && sudo paccache -ruk0 && sudo journalctl --vacuum-time=2d && docker-clean-all && rm -rf ~/.local/share/Trash/'
 alias delete-empty='find . -type d -empty -delete'
 alias addwireguard='sudo nmcli connection import type wireguard file '
+# shellcheck disable=SC2154 # $family is the alias's own loop variable
 alias defaultfonts='for family in serif sans-serif monospace Arial Helvetica Verdana "Times New Roman" "Courier New"; do echo -e "\033[1m$family: \033[0m" && fc-match "$family" && echo ""; done'
 alias syncthinggui="xdg-open http://localhost:8384/"
 alias disableHistory="set +o history"
@@ -127,10 +137,9 @@ alias update-grub='grub-mkconfig -o /boot/grub/grub.cfg'
 # function to cd up a couple of times
 # USAGE: up 3 (goes up 3 directories)
 up() {
-  DEEP=$1
-  [ -z "${DEEP}" ] && { DEEP=1; }
-  for i in $(seq 1 ${DEEP}); do
-    cd ../
+  local deep="${1:-1}" i
+  for ((i = 0; i < deep; i++)); do
+    cd ../ || return
   done
 }
 # function to extract ... well anything really
@@ -163,12 +172,11 @@ myuptime() {
 
 # function to check whether a specific host is up
 isup() {
-  if ! [ -z "$1" ]; then
-    ping -c 3 $1 >/dev/null 2>&1
-    if [ $? -ne 0 ]; then
-      echo "$1 seems to be offline"
-    else
+  if [ -n "$1" ]; then
+    if ping -c 3 "$1" >/dev/null 2>&1; then
       echo "$1 seems to be online"
+    else
+      echo "$1 seems to be offline"
     fi
   fi
 }
@@ -217,4 +225,5 @@ notify-test() {
 }
 
 # macOS overrides for the linux specific aliases above (only linked on macs)
+# shellcheck source=macos.sh
 [[ -f ~/.macos-aliases ]] && source ~/.macos-aliases

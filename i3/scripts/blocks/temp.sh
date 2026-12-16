@@ -13,7 +13,7 @@ amdTemp=$(sensors | grep -iw "tctl:" | sed 's/([^)]*)//g' | tr -s " " | cut -c 8
 
 # echo out the result
 if [ -z "$intelTemp" ]; then
-      echo $amdTemp
+      echo "$amdTemp"
 else
-      echo $intelTemp°C
+      echo "${intelTemp}°C"
 fi

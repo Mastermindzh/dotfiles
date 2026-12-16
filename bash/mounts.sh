@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2034 # the MOUNTS<n> arrays are read through ${!MOUNTS@}
 
 # check whether we're running as sudo
 if [ "$EUID" -ne 0 ]; then
@@ -110,7 +111,7 @@ done
 unset -n MOUNTS && declare -n MOUNTS
 
 # read user input and add to array of shares to mount
-read USER_INPUT
+read -r USER_INPUT
 SHARES_TO_MOUNT=()
 MOUNT_ALL=false
 for number in $USER_INPUT; do
@@ -145,9 +146,7 @@ for MOUNTS in ${!MOUNTS@}; do
       SERVER_LOCATION="$MY_SERVER_LOCATION/${MOUNTS[share]}"
       MOUNT_LOCATION="$MOUNT_PREFIX/${MOUNTS[mount]}"
 
-      mount.cifs "$SERVER_LOCATION" "$MOUNT_LOCATION" -o user=mastermindzh,noperm,rw,vers=2.0
-
-      if [ $? -eq 0 ]; then
+      if mount.cifs "$SERVER_LOCATION" "$MOUNT_LOCATION" -o user=mastermindzh,noperm,rw,vers=2.0; then
         echo "Successfully mounted $MOUNT_LOCATION"
       else
         echo "Failed mounting $SERVER_LOCATION on $MOUNT_LOCATION"

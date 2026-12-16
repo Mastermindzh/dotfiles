@@ -27,9 +27,9 @@ function install_fonts {
   mkdir -p ~/.fonts
   mkdir -p ~/.local/share/fonts
   sudo mkdir -p /usr/local/share/fonts
-  cp -rf "$SCRIPT_DIR"/fonts/* ~/.fonts
-  cp -rf "$SCRIPT_DIR"/fonts/* ~/.local/share/fonts
-  sudo cp -rf "$SCRIPT_DIR"/fonts/* /usr/local/share/fonts
+  cp -Rf "$SCRIPT_DIR"/fonts/* ~/.fonts
+  cp -Rf "$SCRIPT_DIR"/fonts/* ~/.local/share/fonts
+  sudo cp -Rf "$SCRIPT_DIR"/fonts/* /usr/local/share/fonts
 
   # standardize the generic font families (monospace/sans-serif/serif) on Ubuntu.
   mkdir -p ~/.config/fontconfig
@@ -41,14 +41,16 @@ function install_fonts {
   fc-cache -f >/dev/null 2>&1
 }
 
-# install trizen, an aur helper
+# install trizen, an aur helper (skipped when it's already installed)
 function install_trizen {
-  mkdir /tmp/trizen-install
-  git clone https://aur.archlinux.org/trizen.git /tmp/trizen-install
-  pushd /tmp/trizen-install || return
-  makepkg -si
-  popd || return
-  sudo rm -dRf /tmp/trizen-install
+  if command -v trizen >/dev/null; then
+    return 0
+  fi
+  local build_dir
+  build_dir=$(mktemp -d)
+  git clone https://aur.archlinux.org/trizen.git "$build_dir"
+  (cd "$build_dir" && makepkg -si)
+  rm -rf "$build_dir"
 }
 # Sets up time and date related stuff
 function setDateTimeConfig {
@@ -77,15 +79,24 @@ function install_docker {
 # install .NET / C# development tooling and aliases (opt-in, not used on all machines)
 function install_dotnet {
   set +e
-  fileToList "$SCRIPT_DIR"/dependencies/dotnet.txt | xargs trizen -S --noconfirm
+  fileToList "$SCRIPT_DIR"/dependencies/dotnet.txt | xargs trizen -S --needed --noconfirm
   set -e
 
   # link the dotnet aliases / environment so ~/.alias sources them
   linkConfig "$SCRIPT_DIR"/bash/dotnet.sh ~/.dotnet-aliases
 
-  # generate and trust the ASP.NET Core HTTPS development certificate
+  # generate and trust the ASP.NET Core HTTPS development certificate, but only when needed.
+  # Sourcing dotnet.sh first sets SSL_CERT_DIR, which the trust check relies on.
   source "$SCRIPT_DIR"/bash/dotnet.sh
-  dotnet-trust-dev-cert
+  local cert_status=0
+  dotnet dev-certs https --check --trust >/dev/null 2>&1 || cert_status=$?
+  case $cert_status in
+  0) echo "Skipping ASP.NET Core dev certificate: already valid and trusted" ;;
+  # valid, but not trusted everywhere (e.g. a new browser profile): trust the existing certificate
+  7) dotnet dev-certs https --trust ;;
+  # missing, expired or broken: clean up and generate a new one
+  *) dotnet-trust-dev-cert ;;
+  esac
 }
 
 # install other configs
@@ -148,14 +159,14 @@ function install_config {
 
 # Installs the dependencies on Arch Linux
 function install_dependencies {
-  fileToList "$SCRIPT_DIR"/dependencies/pacman.txt | xargs sudo pacman --noconfirm -S
+  fileToList "$SCRIPT_DIR"/dependencies/pacman.txt | xargs sudo pacman --noconfirm --needed -S
 
   install_trizen
   set +e
-  fileToList "$SCRIPT_DIR"/dependencies/aur.txt | xargs trizen -S --noconfirm
+  fileToList "$SCRIPT_DIR"/dependencies/aur.txt | xargs trizen -S --needed --noconfirm
   set -e
 
-  fileToList "$SCRIPT_DIR"/dependencies/npm.txt | xargs sudo npm install -g
+  missingNpmPackages "$SCRIPT_DIR"/dependencies/npm.txt | xargs -r sudo npm install -g
 
   # enable services
   sudo systemctl enable tlp
@@ -191,6 +202,7 @@ function linux_intro {
   echo ""
 }
 
+# shellcheck disable=SC2028 # ascii art, the backslashes are printed as-is
 function computer {
   echo "         /\	"
   echo "        /  \         	"
@@ -258,7 +270,17 @@ if ask "Do you want to enable sddm?" Y; then
   sudo systemctl set-default graphical.target
   sudo systemctl enable sddm.service
   sudo mkdir -p "/etc/sddm.conf.d/"
-  curl "http://gravatar.com/avatar/$(echo -n "info@rickvanlieshout.com" | md5sum - | cut -d' ' -f1)?s=1024" | sudo tee /usr/share/sddm/faces/mastermindzh.face.icon >/dev/null
+  # download the avatar once, a failed download doesn't leave a broken file behind
+  face=/usr/share/sddm/faces/mastermindzh.face.icon
+  if [[ ! -s "$face" ]]; then
+    face_tmp="$(mktemp)"
+    if curl -fsSL "https://gravatar.com/avatar/$(echo -n "info@rickvanlieshout.com" | md5sum - | cut -d' ' -f1)?s=1024" -o "$face_tmp"; then
+      sudo install -Dm644 "$face_tmp" "$face"
+    else
+      echo "Could not download the SDDM avatar, skipping" >&2
+    fi
+    rm -f "$face_tmp"
+  fi
   linkConfig "$SCRIPT_DIR"/config/sddm/default.conf /etc/sddm.conf.d/default.conf sudo
 fi
 

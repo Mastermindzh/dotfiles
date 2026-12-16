@@ -1,5 +1,6 @@
 #!/bin/bash
 # shared by sketchybarrc and the plugins, colors from polybar's themes/aura.ini
+# shellcheck disable=SC2034 # the variables are used by the scripts that source this file
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 

@@ -80,6 +80,7 @@ function sftpmount {
 # USAGE: sftpumount name
 function sftpumount {
   if [ -z "$1" ]; then
+    # shellcheck disable=SC2012 # the mount names are plain directory names made by sftpmount
     echo "Usage: sftpumount name (mounted: $(ls ~/mnt 2>/dev/null | tr '\n' ' '))"
     return 1
   fi

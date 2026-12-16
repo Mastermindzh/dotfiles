@@ -14,7 +14,8 @@ alias efremove="dotnet ef migrations remove"
 alias dotnetnew="dotnet new webapi -o "
 
 # nuget
-alias nuget-force-clear-cache="nuget locals all -clear && nuget locals all -list | awk '{split($0,a,\": \"); print a[2];}' | xargs rm -rf"
+# shellcheck disable=SC2142 # $0 is awk's, escaped so the shell doesn't expand it
+alias nuget-force-clear-cache="nuget locals all -clear && nuget locals all -list | awk '{split(\$0,a,\": \"); print a[2];}' | xargs rm -rf"
 
 # clean .NET build artifacts (bin/obj) recursively
 alias clean-obj-bin='sudo find . -name "bin" -o -name "obj" -exec rm -rf {} \;'
@@ -54,7 +55,7 @@ if hash dotnet 2>/dev/null; then
     export MSBuildSDKsPath=$DOTNET_ROOT/sdk/$MSBuildSDKsPathVersion/Sdks
   fi
   unset MSBuildSDKsPathVersion
-  export PATH="${PATH}:${DOTNET_ROOT}:~/.dotnet/tools"
+  export PATH="${PATH}:${DOTNET_ROOT}:${HOME}/.dotnet/tools"
 
   # let OpenSSL clients (.NET runtime, curl, Aspire) discover the trusted dev cert
   dotnet_dev_certs="$HOME/.aspnet/dev-certs/trust"

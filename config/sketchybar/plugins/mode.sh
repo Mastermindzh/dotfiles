@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck source=../vars.sh
 source "$CONFIG_DIR/vars.sh"
 
 mode=$(aerospace list-modes --current)

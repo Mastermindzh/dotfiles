@@ -21,7 +21,18 @@ grep -q 'OLLAMA_HOST' ~/.variables 2>/dev/null || echo 'export OLLAMA_HOST=0.0.0
 chmod +x "$MYPATH"/services/ollama/ollama.sh
 mkdir -p ~/Library/LaunchAgents
 agent=~/Library/LaunchAgents/com.user.ollama.plist
+service="gui/$(id -u)/com.user.ollama"
+agent_tmp="$(mktemp)"
 plutil -insert ProgramArguments.0 -string "$MYPATH/services/ollama/ollama.sh" \
-  -o "$agent" "$MYPATH/services/ollama/com.user.ollama.plist"
-launchctl bootout "gui/$(id -u)/com.user.ollama" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$agent"
+  -o "$agent_tmp" "$MYPATH/services/ollama/com.user.ollama.plist"
+
+# only (re)load the agent when it changed or isn't loaded, so a rerun doesn't restart a running ollama
+if cmp -s "$agent_tmp" "$agent" && launchctl print "$service" >/dev/null 2>&1; then
+  rm -f "$agent_tmp"
+  echo "Ollama launch agent is up to date"
+else
+  chmod 644 "$agent_tmp"
+  mv "$agent_tmp" "$agent"
+  launchctl bootout "$service" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$agent"
+fi

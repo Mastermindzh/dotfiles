@@ -15,6 +15,9 @@ set -o pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$SCRIPT_DIR"/install/common.sh
 
+# brew install only adds missing packages, upgrading stays a separate step (`update` alias)
+export HOMEBREW_NO_INSTALL_UPGRADE=1
+
 # =======================================
 # Helper functions
 # =======================================
@@ -42,6 +45,32 @@ function trustTaps {
       brew trust --tap "$tap" 2>/dev/null || true
     fi
   done
+}
+
+# writes a default only when it differs from the current value, sets DEFAULTS_CHANGED=1 when it did
+# usage: setDefault <domain> <key> <-bool|-string|...> <value>
+DEFAULTS_CHANGED=0
+function setDefault {
+  local domain="$1" key="$2" type="$3" value="$4" expected="$4" current
+  # defaults read prints booleans as 1/0
+  if [[ "$type" == "-bool" ]]; then
+    case "$value" in true | yes | 1) expected=1 ;; *) expected=0 ;; esac
+  fi
+  if current="$(defaults read "$domain" "$key" 2>/dev/null)" && [[ "$current" == "$expected" ]]; then
+    return 0
+  fi
+  defaults write "$domain" "$key" "$type" "$value"
+  DEFAULTS_CHANGED=1
+}
+
+# disables a symbolic hotkey (system keyboard shortcut) when it isn't disabled yet, sets DEFAULTS_CHANGED=1 when it did
+function disableSymbolicHotkey {
+  if [[ "$(defaults export com.apple.symbolichotkeys - 2>/dev/null |
+    plutil -extract "AppleSymbolicHotKeys.$1.enabled" raw -o - - 2>/dev/null)" == "false" ]]; then
+    return 0
+  fi
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" '<dict><key>enabled</key><false/></dict>'
+  DEFAULTS_CHANGED=1
 }
 
 # =======================================
@@ -81,41 +110,50 @@ function install_config {
   # clipboard history on $mod+shift+v like greenclip (carbon modifiers: control 4096 + shift 512, keycode 9 = v)
   defaults write org.p0deje.Maccy KeyboardShortcuts_popup -string '{"carbonModifiers":4608,"carbonKeyCode":9}'
 
-  # the polybar replacement, now and at login
+  # the polybar replacement, now and at login (the config is symlinked, a reload picks up changes)
   if command -v sketchybar >/dev/null; then
-    brew services restart sketchybar
+    if pgrep -qx sketchybar; then
+      sketchybar --reload
+    fi
+    brew services start sketchybar
   fi
 }
 
 # system settings that make macOS behave more like the i3 setup
 function install_macos_defaults {
+  DEFAULTS_CHANGED=0
   # group windows by app in mission control, otherwise aerospace's hidden windows clutter it
-  defaults write com.apple.dock expose-group-apps -bool true
+  setDefault com.apple.dock expose-group-apps -bool true
   # "displays have separate spaces" off, recommended by aerospace (requires a logout)
-  defaults write com.apple.spaces spans-displays -bool true
+  setDefault com.apple.spaces spans-displays -bool true
   # ctrl+cmd+drag moves a window from anywhere (like i3's floating_modifier)
-  defaults write -g NSWindowShouldDragOnGesture -bool true
+  setDefault -g NSWindowShouldDragOnGesture -bool true
   # screenshots go to the same place as on linux
-  defaults write com.apple.screencapture location "$HOME/Pictures/Screenshots"
-  defaults write com.apple.dock autohide -bool true
+  setDefault com.apple.screencapture location -string "$HOME/Pictures/Screenshots"
+  setDefault com.apple.dock autohide -bool true
   # sketchybar is drawn over the menu bar, which has to stay visible so windows leave room for it
-  defaults write NSGlobalDomain _HIHideMenuBar -bool false
+  setDefault NSGlobalDomain _HIHideMenuBar -bool false
   # no icons (files, drives) on the desktop, like i3
-  defaults write com.apple.finder CreateDesktop -bool false
+  setDefault com.apple.finder CreateDesktop -bool false
   # no .DS_Store files on network shares and usb drives (local disks can't be turned off)
-  defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
-  defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+  setDefault com.apple.desktopservices DSDontWriteNetworkStores -bool true
+  setDefault com.apple.desktopservices DSDontWriteUSBStores -bool true
 
   # free the ctrl shortcuts for aerospace: mission control / app windows (32-35),
   # input source switching (60, 61) and moving between spaces (79-82)
   local id
   for id in 32 33 34 35 60 61 79 80 81 82; do
-    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$id" '<dict><key>enabled</key><false/></dict>'
+    disableSymbolicHotkey "$id"
   done
-  /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
   "$SCRIPT_DIR"/config/aerospace/swap-ctrl-cmd.sh
 
-  killall Dock SystemUIServer Finder 2>/dev/null || true
+  # only reload the affected processes when something actually changed
+  if [[ "$DEFAULTS_CHANGED" == 1 ]]; then
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
+    killall Dock SystemUIServer Finder 2>/dev/null || true
+  else
+    echo "macOS settings already applied, nothing to reload"
+  fi
 }
 
 # run docker through colima (open-source docker desktop alternative)
@@ -155,7 +193,7 @@ function install_dependencies {
   fileToList "$SCRIPT_DIR"/dependencies/brew-cask.txt | xargs brew install --cask
 
   # brew's node doesn't need sudo for global packages
-  fileToList "$SCRIPT_DIR"/dependencies/npm.txt | xargs npm install -g
+  missingNpmPackages "$SCRIPT_DIR"/dependencies/npm.txt | xargs -r npm install -g
   set -e
 }
 

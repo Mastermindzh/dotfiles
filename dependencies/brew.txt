@@ -44,6 +44,7 @@ duf
 fzf
 jq
 yq
+shellcheck
 imagemagick
 ffmpeg
 dos2unix
